@@ -1,0 +1,672 @@
+# requires: httpx
+# meta developer: @remiuc
+
+import asyncio
+import base64
+import json
+import mimetypes
+import random
+import string
+import time
+import uuid
+
+import httpx
+from telethon.types import Message
+
+from .. import loader, utils
+
+BASE_URL = "https://charming-warmth-production-b34e3449.up.railway.app"
+REGISTER_URL = f"{BASE_URL}/api/auth/register"
+COUNTRY_URL = f"{BASE_URL}/api/member/country"
+CREATE_LOT_URL = f"{BASE_URL}/api/lots"
+VISIBILITY_URL = f"{BASE_URL}/api/lots/visibility"
+
+# Разделы с витрины (Популярное, Игры, Мобильные игры и др.)
+ALL_GAMES_PRESETS = [
+    {"game": "roblox", "category": "Робуксы", "method": "Через геймпасс", "extra": ["Тип предложения", "Покупка геймпасса"]},
+    {"game": "telegram", "category": "Звезды", "method": "Отправка в Telegram", "extra": []},
+    {"game": "steam", "category": "Игры", "method": "Гифт", "extra": []},
+    {"game": "brawl-stars", "category": "Гемы", "method": "Вход в аккаунт", "extra": []},
+    {"game": "tiktok", "category": "Монеты", "method": "По нику", "extra": []},
+    {"game": "fortnite", "category": "В-Баксы", "method": "Подарок", "extra": []},
+    {"game": "genshin-impact", "category": "Луна", "method": "По UID", "extra": []},
+    {"game": "dota-2", "category": "Предметы", "method": "Обмен", "extra": []},
+    {"game": "overwatch", "category": "Монеты", "method": "Вход в аккаунт", "extra": []},
+    {"game": "minecraft", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
+    {"game": "valorant", "category": "VP", "method": "Код пополнения", "extra": []},
+    {"game": "counter-strike", "category": "Скины", "method": "Обмен", "extra": []},
+    {"game": "rust", "category": "Предметы", "method": "Обмен", "extra": []},
+    {"game": "arc-raiders", "category": "Предметы", "method": "Внутриигровой обмен", "extra": []},
+    {"game": "standoff-2", "category": "Голда", "method": "Через рынок", "extra": []},
+    {"game": "clash-of-clans", "category": "Гемы", "method": "Вход в аккаунт", "extra": []},
+    {"game": "black-russia", "category": "Игровая валюта", "method": "Перевод в игре", "extra": []},
+    {"game": "free-fire", "category": "Алмазы", "method": "По ID", "extra": []},
+    {"game": "pubg-mobile", "category": "UC", "method": "По ID", "extra": []},
+    {"game": "clash-royale", "category": "Гемы", "method": "Вход в аккаунт", "extra": []},
+    {"game": "mobile-legends", "category": "Алмазы", "method": "По ID", "extra": []},
+    {"game": "warzone", "category": "CP", "method": "Вход в аккаунт", "extra": []},
+    {"game": "ea-fc-mobile", "category": "Очки", "method": "Вход в аккаунт", "extra": []},
+]
+
+
+def _rand_str(length: int = 10) -> str:
+    chars = string.ascii_lowercase + string.digits
+    return "".join(random.choices(chars, k=length))
+
+
+def _encode_image_data_uri(data: bytes, filename: str | None = None) -> str:
+    mime, _ = mimetypes.guess_type(filename or "image.jpg")
+    if not mime or not mime.startswith("image/"):
+        mime = "image/jpeg"
+    b64 = base64.b64encode(data).decode("ascii")
+    return f"data:{mime};base64,{b64}"
+
+
+def _build_payload(
+    title: str,
+    price_rub: int,
+    description: str = "",
+    game: str = "roblox",
+    category: str = "Робуксы",
+    collection: str = "",
+    method: str = "Через геймпасс",
+    extra: list[str] | None = None,
+    photos: list | None = None,
+    seller: str = "Продавец",
+    fee_ratio: float = 0.10,
+) -> dict:
+    lot_id = str(uuid.uuid4())
+    price_cents = int(price_rub * 100)
+    fee_cents = int(round(price_cents * fee_ratio))
+    net_cents = price_cents - fee_cents
+    clean_desc = description.strip() or title.strip()
+
+    return {
+        "basePriceCents": price_cents,
+        "category": category,
+        "collection": collection,
+        "description": clean_desc,
+        "extra": extra if extra is not None else [],
+        "feeCents": fee_cents,
+        "game": game,
+        "id": lot_id,
+        "method": method,
+        "netCents": net_cents,
+        "photos": photos if photos is not None else [],
+        "price": price_rub,
+        "priceCents": price_cents,
+        "requestId": lot_id,
+        "seller": seller,
+        "sequence": int(time.time() * 1000),
+        "title": title,
+    }
+
+
+@loader.tds
+class StarvellSpamMod(loader.Module):
+    """Массовая регистрация аккаунтов, выбор страны и выставление лотов по всем разделам/играм"""
+
+    strings = {
+        "name": "StarvellSpam",
+        "already_running": "<b>⚠️ Задача уже запущена.</b> Используй <code>.svstop</code> или <code>.svstatus</code>.",
+        "not_running": "<b>ℹ️ Сейчас нет активной задачи.</b>",
+        "stopped": "<b>🛑 Остановка запрошена, завершаю текущий шаг...</b>",
+        "bad_args": (
+            "<b>❌ Укажите количество аккаунтов и лотов на аккаунт.</b>\n"
+            "Пример: <code>.svstart 3 10</code> или <code>.svstart 3 10 Мой заголовок</code>\n"
+            "Для прохода по всем разделам/играм используйте <code>.svall 3 1</code>"
+        ),
+        "bad_all_args": (
+            "<b>❌ Укажите количество аккаунтов и лотов на каждый раздел.</b>\n"
+            "Пример: <code>.svall 2 1</code> (2 аккаунта × 23 раздела × 1 лот)"
+        ),
+        "bad_price": "<b>❌ Цена должна быть положительным числом.</b> Пример: <code>.svprice 5</code>",
+        "bad_title": "<b>❌ Укажите текст заголовка.</b> Пример: <code>.svtitle Новый заголовок</code>",
+        "bad_concurrency": "<b>❌ Лимит параллельности должен быть от 1 до 50.</b> Пример: <code>.svconc 10</code>",
+        "bad_country": "<b>❌ Укажите код страны (например, <code>RU</code>).</b> Пример: <code>.svcountry RU</code>",
+        "country_set": "<b>🌍 Страна при регистрации обновлена:</b> <code>{country}</code>",
+        "bad_preset": (
+            "<b>❌ Укажите пресет:</b> <code>roblox</code> или <code>tg</code>\n"
+            "Пример: <code>.svpreset tg</code> или <code>.svpreset roblox</code>"
+        ),
+        "preset_set": (
+            "<b>🎛 Пресет применён:</b> <code>{preset}</code>\n"
+            "Раздел/игра: <code>{game}</code> | Категория: <code>{category}</code>\n"
+            "Способ передачи: <code>{method}</code> | Extra: <code>{extra}</code>"
+        ),
+        "photo_saved": "<b>🖼 Фото для лотов сохранено!</b> Используется при <code>.svstart</code> / <code>.svall</code> (или реплаем на фото).",
+        "photo_cleared": "<b>🗑 Сохранённое фото очищено.</b>",
+        "no_photo_reply": "<b>❌ Сделайте реплай на изображение.</b>",
+        "started": (
+            "<b>🚀 Задача запущена в фоне</b>\n"
+            "Режим: <code>{mode}</code>\n"
+            "Аккаунтов: <code>{accounts}</code> | Всего лотов: <code>{total}</code>\n"
+            "Потоков на акк: <code>{conc}</code> | Цена: <code>{price} ₽</code>\n"
+            "Фото прикреплено: <code>{has_photo}</code>\n"
+            "Заголовок: <code>{title}</code>"
+        ),
+        "status": (
+            "<b>📊 Статус StarvellSpam:</b> <code>{state}</code>\n"
+            "Аккаунт: <code>{acc_cur}/{acc_total}</code>\n"
+            "Отправлено лотов: <code>{ok_lots}/{total_lots}</code> (ошибок: <code>{err_lots}</code>)\n"
+            "Раздел: <code>{game}</code> | Категория: <code>{category}</code>\n"
+            "Текущий заголовок: <code>{title}</code> | Цена: <code>{price} ₽</code>"
+        ),
+        "done": (
+            "<b>✅ Готово ({reason})!</b>\n"
+            "Обработано аккаунтов: <code>{acc_done}/{acc_total}</code>\n"
+            "Успешно отправлено лотов: <code>{ok_lots}/{total_lots}</code> (ошибок: <code>{err_lots}</code>)\n"
+            "{last_err_block}"
+        ),
+        "price_set": "<b>💰 Цена по умолчанию обновлена:</b> <code>{price} ₽</code>",
+        "title_set": "<b>✏️ Заголовок по умолчанию обновлён:</b> <code>{title}</code>",
+        "conc_set": "<b>⚡ Параллельность обновлена:</b> <code>{conc}</code> запросов одновременно на аккаунт",
+        "help": (
+            "<b>📖 Команды модуля StarvellSpam:</b>\n\n"
+            "• <code>.svstart &lt;акк&gt; &lt;лотов&gt; [заголовок]</code> — создать <code>&lt;акк&gt;</code> аккаунтов и выставить по <code>&lt;лотов&gt;</code> лотов с каждого в текущем разделе (можно реплайнуть фото или указать свой <code>[заголовок]</code>).\n"
+            "• <code>.svcountry &lt;код&gt;</code> — задать код страны для выбора при регистрации (например, <code>RU</code>, <code>US</code>, <code>KZ</code>).\n"
+            "• <code>.svall &lt;акк&gt; &lt;на_раздел&gt; [заголовок]</code> — создать <code>&lt;акк&gt;</code> аккаунтов и выставить по <code>&lt;на_раздел&gt;</code> лотов по всем разделам и играм витрины.\n"
+            "• <code>.svstop</code> — остановить текущую фоновую задачу после завершения текущего шага.\n"
+            "• <code>.svstatus</code> — показать состояние задачи, прогресс по аккаунтам и лотам, текущий раздел, цену и последнюю ошибку.\n"
+            "• <code>.svpreset &lt;roblox|tg&gt;</code> — быстро переключить раздел, категорию, способ передачи и список <code>extra</code> под Roblox или Telegram.\n"
+            "• <code>.svphoto [clear]</code> — сделать реплай на картинку, чтобы сохранить её для всех следующих запусков, либо ввести <code>clear</code> для очистки.\n"
+            "• <code>.svtitle &lt;текст&gt;</code> — задать заголовок лота по умолчанию.\n"
+            "• <code>.svprice &lt;цена&gt;</code> — задать цену лота в рублях по умолчанию (копейки и комиссия пересчитаются автоматически).\n"
+            "• <code>.svconc &lt;1..50&gt;</code> — задать число параллельных запросов на один аккаунт (от 1 до 50).\n"
+            "• <code>.svhelp</code> — вывести это описание всех команд модуля."
+        ),
+        "reg_err": "<b>⚠️ Ошибка регистрации аккаунта #{idx}:</b> <code>{err}</code>",
+    }
+
+    def __init__(self):
+        self.config = loader.ModuleConfig(
+            loader.ConfigValue(
+                "default_title",
+                "ЭТО СКАМ У СТАРВЕЛЛ НЕТУ СВОЕГО БОТА!",
+                "Название лота по умолчанию",
+            ),
+            loader.ConfigValue(
+                "country",
+                "RU",
+                "Код страны при регистрации (например: RU, US, KZ)",
+            ),
+            loader.ConfigValue(
+                "default_price",
+                1,
+                "Цена лота в рублях",
+                validator=loader.validators.Integer(minimum=1),
+            ),
+            loader.ConfigValue(
+                "concurrency",
+                8,
+                "Сколько лотов отправлять параллельно на одном аккаунте",
+                validator=loader.validators.Integer(minimum=1, maximum=50),
+            ),
+            loader.ConfigValue(
+                "delay",
+                0.05,
+                "Минимальная пауза между пачками/запросами (сек)",
+                validator=loader.validators.Float(minimum=0.0),
+            ),
+            loader.ConfigValue(
+                "game",
+                "roblox",
+                "Раздел/игра (например: roblox или telegram)",
+            ),
+            loader.ConfigValue(
+                "category",
+                "Робуксы",
+                "Категория товара (например: Робуксы, Звезды, Подарки (NFT))",
+            ),
+            loader.ConfigValue(
+                "method",
+                "Через геймпасс",
+                "Способ передачи (например: Через геймпасс или Отправка в Telegram)",
+            ),
+            loader.ConfigValue(
+                "extra_json",
+                '["Тип предложения", "Покупка геймпасса"]',
+                "JSON-список поля extra (для Telegram обычно [])",
+            ),
+            loader.ConfigValue(
+                "description",
+                "Автовыставление лота",
+                "Описание лота в payload (если пусто — подставляется заголовок)",
+            ),
+        )
+        self._task: asyncio.Task | None = None
+        self._stop_flag = False
+        self._photo_uri: str | None = None
+        self._last_error: str | None = None
+        self._stats = {
+            "state": "idle",
+            "acc_cur": 0,
+            "acc_total": 0,
+            "ok_lots": 0,
+            "err_lots": 0,
+            "total_lots": 0,
+            "game": "",
+            "category": "",
+            "title": "",
+            "price": 1,
+        }
+
+    def _get_extra(self) -> list[str]:
+        try:
+            parsed = json.loads(self.config["extra_json"])
+            if isinstance(parsed, list):
+                return [str(x) for x in parsed]
+        except Exception:
+            pass
+        return []
+
+    async def _extract_photo_uri(self, message: Message) -> str | None:
+        reply = await message.get_reply_message()
+        if reply and reply.photo:
+            raw = await reply.download_media(bytes)
+            if raw:
+                return _encode_image_data_uri(raw, "photo.jpg")
+        if reply and reply.document and (reply.document.mime_type or "").startswith("image/"):
+            raw = await reply.download_media(bytes)
+            if raw:
+                return _encode_image_data_uri(raw, f"img.{reply.document.mime_type.split('/')[-1]}")
+        return self._photo_uri
+
+    async def _worker(
+        self,
+        notify_chat: int,
+        accounts_count: int,
+        payload_specs: list[dict],
+        title: str,
+        price_rub: int,
+        photo_uri: str | None,
+    ):
+        headers = {
+            "User-Agent": (
+                "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 "
+                "(KHTML, like Gecko) Chrome/139.0.0.0 Mobile Safari/537.36"
+            ),
+            "Origin": BASE_URL,
+            "Referer": f"{BASE_URL}/",
+        }
+        photos_list = [photo_uri] if photo_uri else []
+        concurrency = max(1, int(self.config["concurrency"]))
+        self._last_error = None
+        total_lots = accounts_count * len(payload_specs)
+
+        first_spec = payload_specs[0] if payload_specs else {}
+        self._stats.update(
+            {
+                "state": "running",
+                "acc_cur": 0,
+                "acc_total": accounts_count,
+                "ok_lots": 0,
+                "err_lots": 0,
+                "total_lots": total_lots,
+                "game": first_spec.get("game", self.config["game"]),
+                "category": first_spec.get("category", self.config["category"]),
+                "title": title,
+                "price": price_rub,
+            }
+        )
+
+        reason = "завершено"
+
+        try:
+            for acc_idx in range(1, accounts_count + 1):
+                if self._stop_flag:
+                    reason = "остановлено пользователем"
+                    break
+
+                self._stats["acc_cur"] = acc_idx
+
+                async with httpx.AsyncClient(
+                    headers=headers,
+                    timeout=30.0,
+                    follow_redirects=True,
+                    limits=httpx.Limits(
+                        max_connections=concurrency + 10,
+                        max_keepalive_connections=concurrency + 5,
+                    ),
+                ) as client:
+                    username = _rand_str(10)
+                    password = _rand_str(12)
+
+                    country_code = (str(self.config["country"]) or "RU").strip().upper()
+                    try:
+                        reg_resp = await client.post(
+                            REGISTER_URL,
+                            json={
+                                "username": username,
+                                "password": password,
+                                "country": country_code,
+                            },
+                        )
+                        reg_resp.raise_for_status()
+                        country_resp = await client.post(
+                            COUNTRY_URL, json={"country": country_code}
+                        )
+                        country_resp.raise_for_status()
+                    except httpx.HTTPError as e:
+                        err_text = f"REG {type(e).__name__}: {e}"
+                        self._last_error = err_text
+                        await self._client.send_message(
+                            notify_chat,
+                            self.strings("reg_err").format(
+                                idx=acc_idx, err=utils.escape_html(err_text)
+                            ),
+                        )
+                        continue
+
+                    sem = asyncio.Semaphore(concurrency)
+
+                    async def _send_one(spec: dict):
+                        if self._stop_flag:
+                            return
+                        async with sem:
+                            if self._stop_flag:
+                                return
+                            g_val = spec.get("game", self.config["game"])
+                            c_val = spec.get("category", self.config["category"])
+                            m_val = spec.get("method", self.config["method"])
+                            e_val = spec.get("extra", self._get_extra())
+
+                            self._stats["game"] = g_val
+                            self._stats["category"] = c_val
+
+                            base_payload = _build_payload(
+                                title=title,
+                                price_rub=price_rub,
+                                description=self.config["description"],
+                                game=g_val,
+                                category=c_val,
+                                method=m_val,
+                                extra=e_val,
+                                photos=photos_list,
+                            )
+                            alt_payload_minimal = {
+                                "title": title,
+                                "description": base_payload["description"],
+                                "price": price_rub,
+                                "game": g_val,
+                                "category": c_val,
+                                "method": m_val,
+                                "extra": e_val,
+                                "photos": photos_list,
+                            }
+                            try:
+                                resp = await client.post(CREATE_LOT_URL, json=base_payload)
+                                if resp.status_code == 400:
+                                    resp = await client.post(CREATE_LOT_URL, json=alt_payload_minimal)
+                                if resp.status_code in (200, 201):
+                                    self._stats["ok_lots"] += 1
+                                    try:
+                                        await client.get(VISIBILITY_URL)
+                                        await client.get(CREATE_LOT_URL)
+                                    except httpx.HTTPError:
+                                        pass
+                                else:
+                                    self._stats["err_lots"] += 1
+                                    body_preview = resp.text.strip().replace("\n", " ")[:240]
+                                    self._last_error = f"HTTP {resp.status_code}: {body_preview}"
+                            except httpx.HTTPError as e:
+                                self._stats["err_lots"] += 1
+                                self._last_error = f"{type(e).__name__}: {e}"
+
+                            if self.config["delay"] > 0:
+                                await asyncio.sleep(self.config["delay"])
+
+                    tasks = [asyncio.create_task(_send_one(spec)) for spec in payload_specs]
+                    for t in tasks:
+                        await t
+                        if self._stop_flag:
+                            reason = "остановлено пользователем"
+                            for rem in tasks:
+                                if not rem.done():
+                                    rem.cancel()
+                            break
+        finally:
+            self._stats["state"] = "idle"
+            self._task = None
+            last_err_block = (
+                f"<b>Последняя ошибка:</b> <code>{utils.escape_html(self._last_error)}</code>"
+                if self._last_error
+                else ""
+            )
+            await self._client.send_message(
+                notify_chat,
+                self.strings("done").format(
+                    reason=reason,
+                    acc_done=self._stats["acc_cur"],
+                    acc_total=self._stats["acc_total"],
+                    ok_lots=self._stats["ok_lots"],
+                    total_lots=self._stats["total_lots"],
+                    err_lots=self._stats["err_lots"],
+                    last_err_block=last_err_block,
+                ),
+            )
+
+    @loader.command(
+        alias="svstart",
+        doc="<аккаунтов> <лотов_на_акк> [заголовок] — запустить выставление в текущем разделе",
+    )
+    async def svstartcmd(self, message: Message):
+        if self._task and not self._task.done():
+            await utils.answer(message, self.strings("already_running"))
+            return
+
+        args = utils.get_args_raw(message)
+        if not args:
+            await utils.answer(message, self.strings("bad_args"))
+            return
+
+        parts = args.split(maxsplit=2)
+        if len(parts) < 2 or not parts[0].isdigit() or not parts[1].isdigit():
+            await utils.answer(message, self.strings("bad_args"))
+            return
+
+        accounts_count = int(parts[0])
+        lots_per_acc = int(parts[1])
+        title = (
+            parts[2].strip()
+            if len(parts) == 3 and parts[2].strip()
+            else self.config["default_title"]
+        )
+        price_rub = self.config["default_price"]
+        photo_uri = await self._extract_photo_uri(message)
+
+        single_spec = {
+            "game": self.config["game"],
+            "category": self.config["category"],
+            "method": self.config["method"],
+            "extra": self._get_extra(),
+        }
+        payload_specs = [single_spec for _ in range(lots_per_acc)]
+
+        self._stop_flag = False
+        self._task = asyncio.create_task(
+            self._worker(
+                message.chat_id, accounts_count, payload_specs, title, price_rub, photo_uri
+            )
+        )
+
+        await utils.answer(
+            message,
+            self.strings("started").format(
+                mode=f"{self.config['game']} / {self.config['category']}",
+                accounts=accounts_count,
+                total=accounts_count * len(payload_specs),
+                conc=self.config["concurrency"],
+                price=price_rub,
+                has_photo="да" if photo_uri else "нет",
+                title=utils.escape_html(title),
+            ),
+        )
+
+    @loader.command(
+        alias="svall",
+        doc="<аккаунтов> <лотов_на_раздел> [заголовок] — выставить лоты по всем играм и разделам витрины",
+    )
+    async def svallcmd(self, message: Message):
+        if self._task and not self._task.done():
+            await utils.answer(message, self.strings("already_running"))
+            return
+
+        args = utils.get_args_raw(message)
+        if not args:
+            await utils.answer(message, self.strings("bad_all_args"))
+            return
+
+        parts = args.split(maxsplit=2)
+        if len(parts) < 2 or not parts[0].isdigit() or not parts[1].isdigit():
+            await utils.answer(message, self.strings("bad_all_args"))
+            return
+
+        accounts_count = int(parts[0])
+        per_game = int(parts[1])
+        title = (
+            parts[2].strip()
+            if len(parts) == 3 and parts[2].strip()
+            else self.config["default_title"]
+        )
+        price_rub = self.config["default_price"]
+        photo_uri = await self._extract_photo_uri(message)
+
+        payload_specs = []
+        for preset in ALL_GAMES_PRESETS:
+            for _ in range(per_game):
+                payload_specs.append(dict(preset))
+
+        self._stop_flag = False
+        self._task = asyncio.create_task(
+            self._worker(
+                message.chat_id, accounts_count, payload_specs, title, price_rub, photo_uri
+            )
+        )
+
+        await utils.answer(
+            message,
+            self.strings("started").format(
+                mode=f"все разделы ({len(ALL_GAMES_PRESETS)} шт. × {per_game})",
+                accounts=accounts_count,
+                total=accounts_count * len(payload_specs),
+                conc=self.config["concurrency"],
+                price=price_rub,
+                has_photo="да" if photo_uri else "нет",
+                title=utils.escape_html(title),
+            ),
+        )
+
+    @loader.command(alias="svpreset", doc="<roblox|tg> — быстро переключить раздел/категорию/способ")
+    async def svpresetcmd(self, message: Message):
+        arg = (utils.get_args_raw(message) or "").strip().lower()
+        if arg in ("roblox", "rblx", "роблокс"):
+            self.config["game"] = "roblox"
+            self.config["category"] = "Робуксы"
+            self.config["method"] = "Через геймпасс"
+            self.config["extra_json"] = '["Тип предложения", "Покупка геймпасса"]'
+        elif arg in ("tg", "telegram", "тг", "телеграм"):
+            self.config["game"] = "telegram"
+            self.config["category"] = "Звезды"
+            self.config["method"] = "Отправка в Telegram"
+            self.config["extra_json"] = "[]"
+        else:
+            await utils.answer(message, self.strings("bad_preset"))
+            return
+
+        await utils.answer(
+            message,
+            self.strings("preset_set").format(
+                preset=arg,
+                game=utils.escape_html(str(self.config["game"])),
+                category=utils.escape_html(str(self.config["category"])),
+                method=utils.escape_html(str(self.config["method"])),
+                extra=utils.escape_html(str(self.config["extra_json"])),
+            ),
+        )
+
+    @loader.command(alias="svphoto", doc="[clear] — сохранить фото из реплая для всех лотов или очистить")
+    async def svphotocmd(self, message: Message):
+        arg = (utils.get_args_raw(message) or "").strip().lower()
+        if arg in ("clear", "del", "off", "reset"):
+            self._photo_uri = None
+            await utils.answer(message, self.strings("photo_cleared"))
+            return
+
+        uri = await self._extract_photo_uri(message)
+        if not uri:
+            await utils.answer(message, self.strings("no_photo_reply"))
+            return
+        self._photo_uri = uri
+        await utils.answer(message, self.strings("photo_saved"))
+
+    @loader.command(alias="svstop", doc="— остановить текущую задачу")
+    async def svstopcmd(self, message: Message):
+        if not self._task or self._task.done():
+            await utils.answer(message, self.strings("not_running"))
+            return
+        self._stop_flag = True
+        await utils.answer(message, self.strings("stopped"))
+
+    @loader.command(alias="svstatus", doc="— показать прогресс текущей/последней задачи")
+    async def svstatuscmd(self, message: Message):
+        s = self._stats
+        await utils.answer(
+            message,
+            self.strings("status").format(
+                state=s["state"],
+                acc_cur=s["acc_cur"],
+                acc_total=s["acc_total"],
+                ok_lots=s["ok_lots"],
+                total_lots=s["total_lots"],
+                err_lots=s["err_lots"],
+                game=utils.escape_html(str(s.get("game") or self.config["game"])),
+                category=utils.escape_html(str(s.get("category") or self.config["category"])),
+                title=utils.escape_html(s["title"] or self.config["default_title"]),
+                price=s["price"],
+            ),
+        )
+
+    @loader.command(alias="svtitle", doc="<текст> — задать заголовок лота по умолчанию")
+    async def svtitlecmd(self, message: Message):
+        text = utils.get_args_raw(message)
+        if not text or not text.strip():
+            await utils.answer(message, self.strings("bad_title"))
+            return
+        self.config["default_title"] = text.strip()
+        await utils.answer(
+            message, self.strings("title_set").format(title=utils.escape_html(text.strip()))
+        )
+
+    @loader.command(alias="svprice", doc="<цена_в_рублях> — задать цену по умолчанию")
+    async def svpricecmd(self, message: Message):
+        arg = utils.get_args_raw(message)
+        if not arg or not arg.strip().isdigit() or int(arg.strip()) < 1:
+            await utils.answer(message, self.strings("bad_price"))
+            return
+        val = int(arg.strip())
+        self.config["default_price"] = val
+        await utils.answer(message, self.strings("price_set").format(price=val))
+
+    @loader.command(alias="svcountry", doc="<код> — задать страну при регистрации (например, RU)")
+    async def svcountrycmd(self, message: Message):
+        arg = (utils.get_args_raw(message) or "").strip().upper()
+        if not arg or not arg.isalpha() or not (2 <= len(arg) <= 4):
+            await utils.answer(message, self.strings("bad_country"))
+            return
+        self.config["country"] = arg
+        await utils.answer(message, self.strings("country_set").format(country=utils.escape_html(arg)))
+
+    @loader.command(alias="svconc", doc="<1..50> — число параллельных запросов на аккаунт")
+    async def svconccmd(self, message: Message):
+        arg = (utils.get_args_raw(message) or "").strip()
+        if not arg.isdigit() or not (1 <= int(arg) <= 50):
+            await utils.answer(message, self.strings("bad_concurrency"))
+            return
+        val = int(arg)
+        self.config["concurrency"] = val
+        await utils.answer(message, self.strings("conc_set").format(conc=val))
+
+    @loader.command(alias="svhelp", doc="— показать подробное описание всех команд модуля")
+    async def svhelpcmd(self, message: Message):
+        await utils.answer(message, self.strings("help"))
