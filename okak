@@ -22,6 +22,7 @@ CREATE_LOT_URL = f"{BASE_URL}/api/lots"
 VISIBILITY_URL = f"{BASE_URL}/api/lots/visibility"
 
 # Разделы с витрины (Популярное, Игры, Мобильные игры и др.)
+# Наборы (игра, категория, способ передачи, extra) по всем категориям разделов
 ALL_GAMES_PRESETS = [
     # === Игры (каталог) ===
     {"game": "roblox", "category": "Робуксы", "method": "Через геймпасс", "extra": ["Тип предложения", "Покупка геймпасса"]},
@@ -82,6 +83,8 @@ ALL_GAMES_PRESETS = [
     {"game": "drag-racing", "category": "Валюта", "method": "Вход в аккаунт", "extra": []},
 ]
 
+FALLBACK_CATEGORIES = ["Другое", "Аккаунты", "Предметы", "Услуги"]
+FALLBACK_METHODS = ["Онлайн-услуга", "Данные аккаунта", "Внутриигровой обмен", "По ID"]
 
 def _rand_str(length: int = 10) -> str:
     chars = string.ascii_lowercase + string.digits
@@ -152,7 +155,7 @@ class StarvellSpamMod(loader.Module):
         ),
         "bad_all_args": (
             "<b>❌ Укажите количество аккаунтов и лотов на каждый раздел.</b>\n"
-            "Пример: <code>.svall 2 1</code> (2 аккаунта × все категории и разделы × 1 лот)"
+            "Пример: <code>.svall 2 1</code> (2 аккаунта × 23 раздела × 1 лот)"
         ),
         "bad_price": "<b>❌ Цена должна быть положительным числом.</b> Пример: <code>.svprice 5</code>",
         "bad_title": "<b>❌ Укажите текст заголовка.</b> Пример: <code>.svtitle Новый заголовок</code>",
@@ -199,7 +202,7 @@ class StarvellSpamMod(loader.Module):
             "<b>📖 Команды модуля StarvellSpam:</b>\n\n"
             "• <code>.svstart &lt;акк&gt; &lt;лотов&gt; [заголовок]</code> — создать <code>&lt;акк&gt;</code> аккаунтов и выставить по <code>&lt;лотов&gt;</code> лотов с каждого в текущем разделе (можно реплайнуть фото или указать свой <code>[заголовок]</code>).\n"
             "• <code>.svcountry &lt;код&gt;</code> — задать код страны для выбора при регистрации (например, <code>RU</code>, <code>US</code>, <code>KZ</code>).\n"
-            "• <code>.svall &lt;акк&gt; &lt;на_раздел&gt; [заголовок]</code> — создать <code>&lt;акк&gt;</code> аккаунтов и выставить по <code>&lt;на_раздел&gt;</code> лотов по всем категориям и разделам витрины.\n"
+            "• <code>.svall &lt;акк&gt; &lt;на_раздел&gt; [заголовок]</code> — создать <code>&lt;акк&gt;</code> аккаунтов и выставить по <code>&lt;на_раздел&gt;</code> лотов по всем разделам и играм витрины.\n"
             "• <code>.svstop</code> — остановить текущую фоновую задачу после завершения текущего шага.\n"
             "• <code>.svstatus</code> — показать состояние задачи, прогресс по аккаунтам и лотам, текущий раздел, цену и последнюю ошибку.\n"
             "• <code>.svpreset &lt;roblox|tg&gt;</code> — быстро переключить раздел, категорию, способ передачи и список <code>extra</code> под Roblox или Telegram.\n"
@@ -432,6 +435,18 @@ class StarvellSpamMod(loader.Module):
                                 resp = await client.post(CREATE_LOT_URL, json=base_payload)
                                 if resp.status_code == 400:
                                     resp = await client.post(CREATE_LOT_URL, json=alt_payload_minimal)
+                                if resp.status_code == 400:
+                                    for fb_cat in FALLBACK_CATEGORIES:
+                                        for fb_mth in FALLBACK_METHODS:
+                                            fb_payload = dict(base_payload)
+                                            fb_payload["category"] = fb_cat
+                                            fb_payload["method"] = fb_mth
+                                            fb_payload["extra"] = []
+                                            resp = await client.post(CREATE_LOT_URL, json=fb_payload)
+                                            if resp.status_code in (200, 201):
+                                                break
+                                        if resp.status_code in (200, 201):
+                                            break
                                 if resp.status_code in (200, 201):
                                     self._stats["ok_lots"] += 1
                                     try:
@@ -539,7 +554,7 @@ class StarvellSpamMod(loader.Module):
 
     @loader.command(
         alias="svall",
-        doc="<аккаунтов> <лотов_на_раздел> [заголовок] — выставить лоты по всем категориям и разделам витрины",
+        doc="<аккаунтов> <лотов_на_раздел> [заголовок] — выставить лоты по всем разделам и играм витрины",
     )
     async def svallcmd(self, message: Message):
         if self._task and not self._task.done():
@@ -581,7 +596,7 @@ class StarvellSpamMod(loader.Module):
         await utils.answer(
             message,
             self.strings("started").format(
-                mode=f"все категории/разделы ({len(ALL_GAMES_PRESETS)} шт. × {per_game})",
+                mode=f"все разделы ({len(ALL_GAMES_PRESETS)} шт. × {per_game})",
                 accounts=accounts_count,
                 total=accounts_count * len(payload_specs),
                 conc=self.config["concurrency"],
