@@ -46,7 +46,6 @@ ALL_GAMES_PRESETS = [
     {"game": "claude", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
     {"game": "xbox", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
     {"game": "playstation", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
-    {"game": "zenless-zone-zero", "category": "Монохромы", "method": "По UID", "extra": ["Сервер", "Европа"]},
 ]
 
 FALLBACK_CATEGORIES = ["Кристаллы", "Другое", "Аккаунты", "Предметы", "Робуксы", "Звезды"]
@@ -133,7 +132,7 @@ class StarvellSpamMod(loader.Module):
         "price_set": "<b>💰 Цена по умолчанию обновлена:</b> <code>{price} ₽</code>",
         "title_set": "<b>✏️ Заголовок по умолчанию обновлён:</b> <code>{title}</code>",
         "conc_set": "<b>⚡ Параллельность обновлена:</b> <code>{conc}</code> запросов одновременно на аккаунт",
-        "help": "<b>📖 Команды модуля StarvellSpam:</b>\n\n• <code>.svstart &lt;акк&gt; &lt;лотов&gt; [заголовок]</code> — создать аккаунты и выставить лоты в текущем разделе.\n• <code>.svcountry &lt;код&gt;</code> — задать код страны при регистрации (например, <code>RU</code>).\n• <code>.svall &lt;акк&gt; &lt;на_раздел&gt; [заголовок]</code> — выставить лоты по всем настроенным разделам и играм.\n• <code>.svstop</code> — остановить текущую фоновую задачу.\n• <code>.svstatus</code> — показать прогресс.\n• <code>.svpreset &lt;roblox|tg&gt;</code> — быстро переключить раздел.\n• <code>.svphoto [clear]</code> — сохранить фото из реплая или очистить.\n• <code>.svtitle &lt;текст&gt;</code> — задать заголовок лота по умолчанию.\n• <code>.svprice &lt;цена&gt;</code> — задать цену по умолчанию.\n• <code>.svconc &lt;1..50&gt;</code> — число параллельных запросов на аккаунт.\n• <code>.svhelp</code> — справка.",
+        "help": "<b>📖 Команды модуля StarvellSpam:</b>\n\n• <code>.svstart &lt;акк&gt; &lt;лотов&gt; [заголовок]</code> — создать аккаунты и выставить лоты в текущем разделе.\n• <code>.svcountry &lt;код&gt;</code> — задать страну при регистрации (например, <code>RU</code>).\n• <code>.svall &lt;акк&gt; &lt;на_раздел&gt; [заголовок]</code> — выставить лоты по всем настроенным разделам и играм.\n• <code>.svstop</code> — остановить текущую фоновую задачу.\n• <code>.svstatus</code> — показать прогресс.\n• <code>.svpreset &lt;roblox|tg&gt;</code> — быстро переключить раздел.\n• <code>.svphoto [clear]</code> — сохранить фото из реплая или очистить.\n• <code>.svtitle &lt;текст&gt;</code> — задать заголовок по умолчанию.\n• <code>.svprice &lt;цена&gt;</code> — задать цену по умолчанию.\n• <code>.svconc &lt;1..50&gt;</code> — число параллельных запросов на аккаунт.\n• <code>.svhelp</code> — справка.",
     }
 
     def __init__(self):
@@ -257,7 +256,7 @@ class StarvellSpamMod(loader.Module):
                     await asyncio.sleep(wait_s)
                     continue
                 if reg_resp.status_code >= 400:
-                    body = reg_resp.text.strip().replace("\n", " ")[:180]
+                    body = reg_resp.text.strip().replace(chr(10), " ")[:180]
                     return False, f"REG HTTP {reg_resp.status_code}: {body}"
 
                 country_resp = await client.post(COUNTRY_URL, json={"country": country_code})
@@ -266,7 +265,7 @@ class StarvellSpamMod(loader.Module):
                     await asyncio.sleep(wait_s)
                     country_resp = await client.post(COUNTRY_URL, json={"country": country_code})
                 if country_resp.status_code >= 400:
-                    body = country_resp.text.strip().replace("\n", " ")[:180]
+                    body = country_resp.text.strip().replace(chr(10), " ")[:180]
                     return False, f"COUNTRY HTTP {country_resp.status_code}: {body}"
 
                 return True, None
@@ -450,7 +449,7 @@ class StarvellSpamMod(loader.Module):
                                     else:
                                         self._stats["err_lots"] += 1
                                         if resp is not None:
-                                            body_preview = resp.text.strip().replace("\n", " ")[:240]
+                                            body_preview = resp.text.strip().replace(chr(10), " ")[:240]
                                             self._last_error = f"HTTP {resp.status_code} ({g_val}/{c_val}): {body_preview}"
                                 except Exception as e:
                                     self._stats["err_lots"] += 1
