@@ -23,29 +23,63 @@ VISIBILITY_URL = f"{BASE_URL}/api/lots/visibility"
 
 # Разделы с витрины (Популярное, Игры, Мобильные игры и др.)
 ALL_GAMES_PRESETS = [
+    # === Игры (каталог) ===
     {"game": "roblox", "category": "Робуксы", "method": "Через геймпасс", "extra": ["Тип предложения", "Покупка геймпасса"]},
-    {"game": "telegram", "category": "Звезды", "method": "Отправка в Telegram", "extra": []},
-    {"game": "steam", "category": "Игры", "method": "Гифт", "extra": []},
-    {"game": "brawl-stars", "category": "Гемы", "method": "Вход в аккаунт", "extra": []},
-    {"game": "tiktok", "category": "Монеты", "method": "По нику", "extra": []},
+    {"game": "roblox", "category": "Предметы", "method": "Внутриигровой обмен", "extra": []},
+    {"game": "roblox", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
+    {"game": "counter-strike", "category": "Скины", "method": "Обмен", "extra": []},
+    {"game": "minecraft", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
+    {"game": "minecraft", "category": "Проходки", "method": "Добавление на сервер", "extra": []},
     {"game": "fortnite", "category": "В-Баксы", "method": "Подарок", "extra": []},
+    {"game": "valorant", "category": "VP", "method": "Код пополнения", "extra": []},
     {"game": "genshin-impact", "category": "Луна", "method": "По UID", "extra": []},
     {"game": "dota-2", "category": "Предметы", "method": "Обмен", "extra": []},
-    {"game": "overwatch", "category": "Монеты", "method": "Вход в аккаунт", "extra": []},
-    {"game": "minecraft", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
-    {"game": "valorant", "category": "VP", "method": "Код пополнения", "extra": []},
-    {"game": "counter-strike", "category": "Скины", "method": "Обмен", "extra": []},
     {"game": "rust", "category": "Предметы", "method": "Обмен", "extra": []},
+    {"game": "overwatch", "category": "Монеты", "method": "Вход в аккаунт", "extra": []},
     {"game": "arc-raiders", "category": "Предметы", "method": "Внутриигровой обмен", "extra": []},
-    {"game": "standoff-2", "category": "Голда", "method": "Через рынок", "extra": []},
-    {"game": "clash-of-clans", "category": "Гемы", "method": "Вход в аккаунт", "extra": []},
-    {"game": "black-russia", "category": "Игровая валюта", "method": "Перевод в игре", "extra": []},
-    {"game": "free-fire", "category": "Алмазы", "method": "По ID", "extra": []},
+    {"game": "apex-legends", "category": "Монеты", "method": "Вход в аккаунт", "extra": []},
+    {"game": "gta-5-rp", "category": "Игровая валюта", "method": "Перевод в игре", "extra": []},
+    {"game": "hytale", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
+    {"game": "majestic-rp", "category": "Игровая валюта", "method": "Перевод в игре", "extra": []},
+    {"game": "honkai-star-rail", "category": "Сущности древних снов", "method": "По UID", "extra": []},
+    {"game": "zenless-zone-zero", "category": "Монохромы", "method": "По UID", "extra": []},
+    {"game": "stalzone", "category": "Игровая валюта", "method": "Перевод в игре", "extra": []},
+    {"game": "war-thunder", "category": "Золотые орлы", "method": "По ID", "extra": []},
+    {"game": "aion-2", "category": "Валюта", "method": "Перевод в игре", "extra": []},
+    {"game": "call-of-duty", "category": "CP", "method": "Вход в аккаунт", "extra": []},
+    {"game": "hearthstone", "category": "Бустеры", "method": "Вход в аккаунт", "extra": []},
+    {"game": "delta-force", "category": "Валюта", "method": "Вход в аккаунт", "extra": []},
+
+    # === Приложения (каталог) ===
+    {"game": "telegram", "category": "Звезды", "method": "Отправка в Telegram", "extra": []},
+    {"game": "telegram", "category": "Подарки (NFT)", "method": "Отправка в Telegram", "extra": []},
+    {"game": "telegram", "category": "Премиум", "method": "Отправка в Telegram", "extra": []},
+    {"game": "steam", "category": "Игры", "method": "Гифт", "extra": []},
+    {"game": "discord", "category": "Нитро", "method": "Подарок", "extra": []},
+    {"game": "app-store", "category": "Пополнение баланса", "method": "Код пополнения", "extra": []},
+    {"game": "battle-net", "category": "Пополнение баланса", "method": "Код пополнения", "extra": []},
+    {"game": "tiktok", "category": "Монеты", "method": "По нику", "extra": []},
+    {"game": "spotify", "category": "Подписка", "method": "Активация на аккаунт", "extra": []},
+    {"game": "chatgpt", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
+    {"game": "claude", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
+    {"game": "gemini", "category": "Подписка", "method": "Активация на аккаунт", "extra": []},
+    {"game": "xbox", "category": "Подписки", "method": "Активация кода", "extra": []},
+    {"game": "playstation", "category": "Подписки", "method": "Активация на аккаунт", "extra": []},
+
+    # === Мобильные игры (каталог) ===
+    {"game": "brawl-stars", "category": "Гемы", "method": "Вход в аккаунт", "extra": []},
     {"game": "pubg-mobile", "category": "UC", "method": "По ID", "extra": []},
+    {"game": "standoff-2", "category": "Голда", "method": "Через рынок", "extra": []},
     {"game": "clash-royale", "category": "Гемы", "method": "Вход в аккаунт", "extra": []},
+    {"game": "clash-of-clans", "category": "Гемы", "method": "Вход в аккаунт", "extra": []},
     {"game": "mobile-legends", "category": "Алмазы", "method": "По ID", "extra": []},
-    {"game": "warzone", "category": "CP", "method": "Вход в аккаунт", "extra": []},
-    {"game": "ea-fc-mobile", "category": "Очки", "method": "Вход в аккаунт", "extra": []},
+    {"game": "black-russia", "category": "Игровая валюта", "method": "Перевод в игре", "extra": []},
+    {"game": "call-of-duty-mobile", "category": "CP", "method": "Вход в аккаунт", "extra": []},
+    {"game": "free-fire", "category": "Алмазы", "method": "По ID", "extra": []},
+    {"game": "fc-mobile", "category": "Очки", "method": "Вход в аккаунт", "extra": []},
+    {"game": "arena-breakout", "category": "Облигации", "method": "По ID", "extra": []},
+    {"game": "hay-day", "category": "Алмазы", "method": "Вход в аккаунт", "extra": []},
+    {"game": "drag-racing", "category": "Валюта", "method": "Вход в аккаунт", "extra": []},
 ]
 
 
@@ -118,7 +152,7 @@ class StarvellSpamMod(loader.Module):
         ),
         "bad_all_args": (
             "<b>❌ Укажите количество аккаунтов и лотов на каждый раздел.</b>\n"
-            "Пример: <code>.svall 2 1</code> (2 аккаунта × 23 раздела × 1 лот)"
+            "Пример: <code>.svall 2 1</code> (2 аккаунта × все категории и разделы × 1 лот)"
         ),
         "bad_price": "<b>❌ Цена должна быть положительным числом.</b> Пример: <code>.svprice 5</code>",
         "bad_title": "<b>❌ Укажите текст заголовка.</b> Пример: <code>.svtitle Новый заголовок</code>",
@@ -165,7 +199,7 @@ class StarvellSpamMod(loader.Module):
             "<b>📖 Команды модуля StarvellSpam:</b>\n\n"
             "• <code>.svstart &lt;акк&gt; &lt;лотов&gt; [заголовок]</code> — создать <code>&lt;акк&gt;</code> аккаунтов и выставить по <code>&lt;лотов&gt;</code> лотов с каждого в текущем разделе (можно реплайнуть фото или указать свой <code>[заголовок]</code>).\n"
             "• <code>.svcountry &lt;код&gt;</code> — задать код страны для выбора при регистрации (например, <code>RU</code>, <code>US</code>, <code>KZ</code>).\n"
-            "• <code>.svall &lt;акк&gt; &lt;на_раздел&gt; [заголовок]</code> — создать <code>&lt;акк&gt;</code> аккаунтов и выставить по <code>&lt;на_раздел&gt;</code> лотов по всем разделам и играм витрины.\n"
+            "• <code>.svall &lt;акк&gt; &lt;на_раздел&gt; [заголовок]</code> — создать <code>&lt;акк&gt;</code> аккаунтов и выставить по <code>&lt;на_раздел&gt;</code> лотов по всем категориям и разделам витрины.\n"
             "• <code>.svstop</code> — остановить текущую фоновую задачу после завершения текущего шага.\n"
             "• <code>.svstatus</code> — показать состояние задачи, прогресс по аккаунтам и лотам, текущий раздел, цену и последнюю ошибку.\n"
             "• <code>.svpreset &lt;roblox|tg&gt;</code> — быстро переключить раздел, категорию, способ передачи и список <code>extra</code> под Roblox или Telegram.\n"
@@ -505,7 +539,7 @@ class StarvellSpamMod(loader.Module):
 
     @loader.command(
         alias="svall",
-        doc="<аккаунтов> <лотов_на_раздел> [заголовок] — выставить лоты по всем играм и разделам витрины",
+        doc="<аккаунтов> <лотов_на_раздел> [заголовок] — выставить лоты по всем категориям и разделам витрины",
     )
     async def svallcmd(self, message: Message):
         if self._task and not self._task.done():
@@ -547,7 +581,7 @@ class StarvellSpamMod(loader.Module):
         await utils.answer(
             message,
             self.strings("started").format(
-                mode=f"все разделы ({len(ALL_GAMES_PRESETS)} шт. × {per_game})",
+                mode=f"все категории/разделы ({len(ALL_GAMES_PRESETS)} шт. × {per_game})",
                 accounts=accounts_count,
                 total=accounts_count * len(payload_specs),
                 conc=self.config["concurrency"],
