@@ -24,67 +24,60 @@ VISIBILITY_URL = f"{BASE_URL}/api/lots/visibility"
 # Разделы с витрины (Популярное, Игры, Мобильные игры и др.)
 # Наборы (игра, категория, способ передачи, extra) по всем категориям разделов
 ALL_GAMES_PRESETS = [
-    # === Игры (каталог) ===
+    # Roblox
     {"game": "roblox", "category": "Робуксы", "method": "Через геймпасс", "extra": ["Тип предложения", "Покупка геймпасса"]},
     {"game": "roblox", "category": "Предметы", "method": "Внутриигровой обмен", "extra": []},
     {"game": "roblox", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
-    {"game": "counter-strike", "category": "Скины", "method": "Обмен", "extra": []},
-    {"game": "minecraft", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
-    {"game": "minecraft", "category": "Другое", "method": "Данные аккаунта", "extra": []},
-    {"game": "fortnite", "category": "В-Баксы", "method": "Подарок", "extra": []},
-    {"game": "valorant", "category": "Другое", "method": "Данные аккаунта", "extra": []},
-    {"game": "genshin-impact", "category": "Луна", "method": "По UID", "extra": []},
-    {"game": "dota-2", "category": "Предметы", "method": "Обмен", "extra": []},
-    {"game": "rust", "category": "Предметы", "method": "Обмен", "extra": []},
-    {"game": "overwatch", "category": "Монеты", "method": "Вход в аккаунт", "extra": []},
-    {"game": "arc-raiders", "category": "Предметы", "method": "Внутриигровой обмен", "extra": []},
-    {"game": "apex-legends", "category": "Монеты", "method": "Вход в аккаунт", "extra": []},
-    {"game": "gta-5-rp", "category": "Другое", "method": "Данные аккаунта", "extra": []},
-    {"game": "hytale", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
-    {"game": "majestic-rp", "category": "Другое", "method": "Данные аккаунта", "extra": []},
-    {"game": "honkai-star-rail", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
-    {"game": "zenless-zone-zero", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
-    {"game": "stalzone", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
-    {"game": "war-thunder", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
-    {"game": "aion-2", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
-    {"game": "call-of-duty", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
-    {"game": "hearthstone", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
-    {"game": "delta-force", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
-
-    # === Приложения (каталог) ===
+    # Telegram
     {"game": "telegram", "category": "Звезды", "method": "Отправка в Telegram", "extra": []},
     {"game": "telegram", "category": "Подарки (NFT)", "method": "Отправка в Telegram", "extra": []},
     {"game": "telegram", "category": "Премиум", "method": "Отправка в Telegram", "extra": []},
+    # Steam
     {"game": "steam", "category": "Игры", "method": "Гифт", "extra": []},
-    {"game": "discord", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
-    {"game": "app-store", "category": "Другое", "method": "Данные аккаунта", "extra": []},
-    {"game": "battle-net", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
+    # TikTok
     {"game": "tiktok", "category": "Монеты", "method": "По нику", "extra": []},
+    # Fortnite
+    {"game": "fortnite", "category": "В-Баксы", "method": "Подарок", "extra": []},
+    # Discord
+    {"game": "discord", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
+    # Minecraft
+    {"game": "minecraft", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
+    {"game": "minecraft", "category": "Другое", "method": "Данные аккаунта", "extra": []},
+    # Valorant
+    {"game": "valorant", "category": "Другое", "method": "Данные аккаунта", "extra": []},
+    # Rust
+    {"game": "rust", "category": "Предметы", "method": "Обмен", "extra": []},
+    # Overwatch
+    {"game": "overwatch", "category": "Монеты", "method": "Вход в аккаунт", "extra": []},
+    # Hytale
+    {"game": "hytale", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
+    # STALZONE
+    {"game": "stalzone", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
+    # Hearthstone
+    {"game": "hearthstone", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
+    # Spotify
     {"game": "spotify", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
+    # ChatGPT
     {"game": "chatgpt", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
-    {"game": "claude", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
+    # Gemini
     {"game": "gemini", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
+    # Claude
+    {"game": "claude", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
+    # Xbox
     {"game": "xbox", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
+    # PlayStation
     {"game": "playstation", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
-
-    # === Мобильные игры (каталог) ===
-    {"game": "brawl-stars", "category": "Гемы", "method": "Вход в аккаунт", "extra": []},
-    {"game": "pubg-mobile", "category": "UC", "method": "По ID", "extra": []},
-    {"game": "standoff-2", "category": "Голда", "method": "Через рынок", "extra": []},
-    {"game": "clash-royale", "category": "Гемы", "method": "Вход в аккаунт", "extra": []},
-    {"game": "clash-of-clans", "category": "Гемы", "method": "Вход в аккаунт", "extra": []},
-    {"game": "mobile-legends", "category": "Алмазы", "method": "По ID", "extra": []},
-    {"game": "black-russia", "category": "Другое", "method": "Данные аккаунта", "extra": []},
-    {"game": "call-of-duty-mobile", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
-    {"game": "free-fire", "category": "Алмазы", "method": "По ID", "extra": []},
-    {"game": "fc-mobile", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
-    {"game": "arena-breakout", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
-    {"game": "hay-day", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
-    {"game": "drag-racing", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
+    # Zenless Zone Zero — Монохромы / Европа
+    {
+        "game": "zenless-zone-zero",
+        "category": "Монохромы",
+        "method": "По UID",
+        "extra": ["Сервер", "Европа"],
+    },
 ]
 
-FALLBACK_CATEGORIES = ["Другое", "Аккаунты", "Предметы", "Робуксы", "Звезды"]
-FALLBACK_METHODS = ["Данные аккаунта", "Отправка в Telegram", "Через геймпасс", "Вход в аккаунт"]
+FALLBACK_CATEGORIES = ["Кристаллы", "Другое", "Аккаунты", "Предметы", "Робуксы", "Звезды"]
+FALLBACK_METHODS = ["По UID", "Данные аккаунта", "Отправка в Telegram", "Через геймпасс", "Вход в аккаунт"]
 
 def _rand_str(length: int = 10) -> str:
     chars = string.ascii_lowercase + string.digits
@@ -417,6 +410,7 @@ class StarvellSpamMod(loader.Module):
                                 description=self.config["description"],
                                 game=g_val,
                                 category=c_val,
+                                collection=spec.get("collection", ""),
                                 method=m_val,
                                 extra=e_val,
                                 photos=photos_list,
