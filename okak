@@ -30,42 +30,42 @@ ALL_GAMES_PRESETS = [
     {"game": "roblox", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
     {"game": "counter-strike", "category": "Скины", "method": "Обмен", "extra": []},
     {"game": "minecraft", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
-    {"game": "minecraft", "category": "Проходки", "method": "Добавление на сервер", "extra": []},
+    {"game": "minecraft", "category": "Другое", "method": "Данные аккаунта", "extra": []},
     {"game": "fortnite", "category": "В-Баксы", "method": "Подарок", "extra": []},
-    {"game": "valorant", "category": "VP", "method": "Код пополнения", "extra": []},
+    {"game": "valorant", "category": "Другое", "method": "Данные аккаунта", "extra": []},
     {"game": "genshin-impact", "category": "Луна", "method": "По UID", "extra": []},
     {"game": "dota-2", "category": "Предметы", "method": "Обмен", "extra": []},
     {"game": "rust", "category": "Предметы", "method": "Обмен", "extra": []},
     {"game": "overwatch", "category": "Монеты", "method": "Вход в аккаунт", "extra": []},
     {"game": "arc-raiders", "category": "Предметы", "method": "Внутриигровой обмен", "extra": []},
     {"game": "apex-legends", "category": "Монеты", "method": "Вход в аккаунт", "extra": []},
-    {"game": "gta-5-rp", "category": "Игровая валюта", "method": "Перевод в игре", "extra": []},
+    {"game": "gta-5-rp", "category": "Другое", "method": "Данные аккаунта", "extra": []},
     {"game": "hytale", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
-    {"game": "majestic-rp", "category": "Игровая валюта", "method": "Перевод в игре", "extra": []},
-    {"game": "honkai-star-rail", "category": "Сущности древних снов", "method": "По UID", "extra": []},
-    {"game": "zenless-zone-zero", "category": "Монохромы", "method": "По UID", "extra": []},
-    {"game": "stalzone", "category": "Игровая валюта", "method": "Перевод в игре", "extra": []},
-    {"game": "war-thunder", "category": "Золотые орлы", "method": "По ID", "extra": []},
-    {"game": "aion-2", "category": "Валюта", "method": "Перевод в игре", "extra": []},
-    {"game": "call-of-duty", "category": "CP", "method": "Вход в аккаунт", "extra": []},
-    {"game": "hearthstone", "category": "Бустеры", "method": "Вход в аккаунт", "extra": []},
-    {"game": "delta-force", "category": "Валюта", "method": "Вход в аккаунт", "extra": []},
+    {"game": "majestic-rp", "category": "Другое", "method": "Данные аккаунта", "extra": []},
+    {"game": "honkai-star-rail", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
+    {"game": "zenless-zone-zero", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
+    {"game": "stalzone", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
+    {"game": "war-thunder", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
+    {"game": "aion-2", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
+    {"game": "call-of-duty", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
+    {"game": "hearthstone", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
+    {"game": "delta-force", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
 
     # === Приложения (каталог) ===
     {"game": "telegram", "category": "Звезды", "method": "Отправка в Telegram", "extra": []},
     {"game": "telegram", "category": "Подарки (NFT)", "method": "Отправка в Telegram", "extra": []},
     {"game": "telegram", "category": "Премиум", "method": "Отправка в Telegram", "extra": []},
     {"game": "steam", "category": "Игры", "method": "Гифт", "extra": []},
-    {"game": "discord", "category": "Нитро", "method": "Подарок", "extra": []},
-    {"game": "app-store", "category": "Пополнение баланса", "method": "Код пополнения", "extra": []},
-    {"game": "battle-net", "category": "Пополнение баланса", "method": "Код пополнения", "extra": []},
+    {"game": "discord", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
+    {"game": "app-store", "category": "Другое", "method": "Данные аккаунта", "extra": []},
+    {"game": "battle-net", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
     {"game": "tiktok", "category": "Монеты", "method": "По нику", "extra": []},
-    {"game": "spotify", "category": "Подписка", "method": "Активация на аккаунт", "extra": []},
+    {"game": "spotify", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
     {"game": "chatgpt", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
     {"game": "claude", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
-    {"game": "gemini", "category": "Подписка", "method": "Активация на аккаунт", "extra": []},
-    {"game": "xbox", "category": "Подписки", "method": "Активация кода", "extra": []},
-    {"game": "playstation", "category": "Подписки", "method": "Активация на аккаунт", "extra": []},
+    {"game": "gemini", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
+    {"game": "xbox", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
+    {"game": "playstation", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
 
     # === Мобильные игры (каталог) ===
     {"game": "brawl-stars", "category": "Гемы", "method": "Вход в аккаунт", "extra": []},
@@ -74,17 +74,17 @@ ALL_GAMES_PRESETS = [
     {"game": "clash-royale", "category": "Гемы", "method": "Вход в аккаунт", "extra": []},
     {"game": "clash-of-clans", "category": "Гемы", "method": "Вход в аккаунт", "extra": []},
     {"game": "mobile-legends", "category": "Алмазы", "method": "По ID", "extra": []},
-    {"game": "black-russia", "category": "Игровая валюта", "method": "Перевод в игре", "extra": []},
-    {"game": "call-of-duty-mobile", "category": "CP", "method": "Вход в аккаунт", "extra": []},
+    {"game": "black-russia", "category": "Другое", "method": "Данные аккаунта", "extra": []},
+    {"game": "call-of-duty-mobile", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
     {"game": "free-fire", "category": "Алмазы", "method": "По ID", "extra": []},
-    {"game": "fc-mobile", "category": "Очки", "method": "Вход в аккаунт", "extra": []},
-    {"game": "arena-breakout", "category": "Облигации", "method": "По ID", "extra": []},
-    {"game": "hay-day", "category": "Алмазы", "method": "Вход в аккаунт", "extra": []},
-    {"game": "drag-racing", "category": "Валюта", "method": "Вход в аккаунт", "extra": []},
+    {"game": "fc-mobile", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
+    {"game": "arena-breakout", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
+    {"game": "hay-day", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
+    {"game": "drag-racing", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
 ]
 
-FALLBACK_CATEGORIES = ["Другое", "Аккаунты", "Предметы", "Услуги"]
-FALLBACK_METHODS = ["Онлайн-услуга", "Данные аккаунта", "Внутриигровой обмен", "По ID"]
+FALLBACK_CATEGORIES = ["Другое", "Аккаунты", "Предметы", "Робуксы", "Звезды"]
+FALLBACK_METHODS = ["Данные аккаунта", "Отправка в Telegram", "Через геймпасс", "Вход в аккаунт"]
 
 def _rand_str(length: int = 10) -> str:
     chars = string.ascii_lowercase + string.digits
@@ -443,6 +443,10 @@ class StarvellSpamMod(loader.Module):
                                             fb_payload["method"] = fb_mth
                                             fb_payload["extra"] = []
                                             resp = await client.post(CREATE_LOT_URL, json=fb_payload)
+                                            if resp.status_code == 400 and fb_payload.get("photos"):
+                                                fb_payload_no_photo = dict(fb_payload)
+                                                fb_payload_no_photo["photos"] = []
+                                                resp = await client.post(CREATE_LOT_URL, json=fb_payload_no_photo)
                                             if resp.status_code in (200, 201):
                                                 break
                                         if resp.status_code in (200, 201):
