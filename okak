@@ -33,9 +33,7 @@ ALL_GAMES_PRESETS = [
     {"game": "minecraft", "category": "Другое", "method": "Данные аккаунта", "extra": []},
     {"game": "fortnite", "category": "В-Баксы", "method": "Подарок", "extra": []},
     {"game": "valorant", "category": "Другое", "method": "Данные аккаунта", "extra": []},
-    {"game": "genshin-impact", "category": "Кристаллы", "method": "По UID", "extra": []},
-    {"game": "genshin-impact", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
-    {"game": "genshin-impact", "category": "Аккаунты с крутками", "method": "Данные аккаунта", "extra": []},
+    {"game": "genshin-impact", "category": "Луна", "method": "По UID", "extra": []},
     {"game": "dota-2", "category": "Предметы", "method": "Обмен", "extra": []},
     {"game": "rust", "category": "Предметы", "method": "Обмен", "extra": []},
     {"game": "overwatch", "category": "Монеты", "method": "Вход в аккаунт", "extra": []},
@@ -85,9 +83,8 @@ ALL_GAMES_PRESETS = [
     {"game": "drag-racing", "category": "Аккаунты", "method": "Данные аккаунта", "extra": []},
 ]
 
-FALLBACK_CATEGORIES = ["Кристаллы", "Другое", "Аккаунты", "Предметы", "Робуксы", "Звезды"]
-FALLBACK_METHODS = ["По UID", "Данные аккаунта", "Отправка в Telegram", "Через геймпасс", "Вход в аккаунт"]
-
+FALLBACK_CATEGORIES = ["Другое", "Аккаунты", "Предметы", "Робуксы", "Звезды"]
+FALLBACK_METHODS = ["Данные аккаунта", "Отправка в Telegram", "Через геймпасс", "Вход в аккаунт"]
 
 def _rand_str(length: int = 10) -> str:
     chars = string.ascii_lowercase + string.digits
